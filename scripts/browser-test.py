@@ -7,7 +7,7 @@ Worker. It does NOT test top-level navigation, CSP, native cookie handling or OA
 """
 import argparse, base64, json, os, re, urllib.request, urllib.error, http.cookiejar
 from pathlib import Path
-from playwright.sync_api import sync_playwright
+from playwright.sync_api import expect, sync_playwright
 ROOT=Path(__file__).resolve().parent.parent
 parser=argparse.ArgumentParser();parser.add_argument('--url',default='http://127.0.0.1:8787');parser.add_argument('--embedded',action='store_true');args=parser.parse_args()
 REPORTS=ROOT/'reports';REPORTS.mkdir(exist_ok=True)
@@ -45,35 +45,46 @@ with sync_playwright() as p:
         code='\n'.join(flatten(f) for f in ['brand/brand.js','games/box-score/rules.js','games/box-score/analysis.js','analytics.js','game.js'])
         page.add_script_tag(content=setup+code)
     else:page.goto(args.url)
-    page.wait_for_selector('.edge',timeout=15000)
-    assert page.locator('.edge').count()==40
-    assert page.locator('#board .dot').count()==25
-    page.select_option('#difficulty','easy')
-    # First move creates the authoritative match; no fabricated preview events.
-    page.locator('.edge.available:not([disabled])').first.click()
-    page.wait_for_function("!document.querySelector('#new-game').disabled",timeout=40000)
-    assert int(page.locator('#event-count').inner_text())>=5
-    # Keyboard navigation uses real native buttons.
-    first=page.locator('.edge.available:not([disabled])').first;first.focus();page.keyboard.press('ArrowRight')
-    assert page.evaluate("document.activeElement.classList.contains('edge')")
-    page.keyboard.press('Enter');page.wait_for_function("!document.querySelector('#new-game').disabled",timeout=40000)
-    # Complete one board with the first legal line to exercise chains and extra turns.
-    turns=2
-    while 'EDGES LEFT' in page.locator('#remaining').inner_text() and not page.locator('#remaining').inner_text().startswith('0 '):
-        buttons=page.locator('.edge.available:not([disabled])')
-        if not buttons.count():page.wait_for_timeout(100);continue
-        buttons.first.click();page.wait_for_function("!document.querySelector('#new-game').disabled",timeout=40000);turns+=1
-        if turns>40:raise AssertionError('Game did not terminate')
-    assert int(page.locator('#human-score').inner_text())+int(page.locator('#jev-score').inner_text())==16
-    page.click('#audit');page.wait_for_function("document.querySelector('#audit-result').textContent.startsWith('Valid:')",timeout=10000)
+    expect(page.locator('.edge')).to_have_count(40, timeout=15000)
+    expect(page.locator('#board .dot')).to_have_count(25)
+    page.select_option('#difficulty', 'easy')
+    available_edge = page.locator('.edge.available:not([disabled])').first
+    new_game = page.locator('#new-game')
+    remaining = page.locator('#remaining')
+
+    # The first move creates an authoritative match.
+    available_edge.click()
+    expect(new_game).to_be_enabled(timeout=40000)
+    assert int(page.locator('#event-count').inner_text()) >= 5
+
+    available_edge.focus()
+    page.keyboard.press('ArrowRight')
+    expect(page.locator('.edge:focus')).to_have_count(1)
+    before = remaining.inner_text()
+    page.keyboard.press('Enter')
+    expect(remaining).not_to_have_text(before, timeout=40000)
+    expect(new_game).to_be_enabled(timeout=40000)
+
+    # Complete the game to exercise captures and retained turns.
+    for _ in range(38):
+        if remaining.inner_text() == '0 EDGES LEFT':
+            break
+        available_edge.click()
+        expect(new_game).to_be_enabled(timeout=40000)
+    expect(remaining).to_have_text('0 EDGES LEFT')
+    assert int(page.locator('#human-score').inner_text()) + int(page.locator('#jev-score').inner_text()) == 16
+    page.click('#audit')
+    expect(page.locator('#audit-result')).to_have_text(re.compile(r'^Valid:'), timeout=10000)
     page.evaluate("document.querySelector('#toast').hidden=true;document.activeElement.blur();window.scrollTo(0,0)");page.screenshot(path=str(REPORTS/'desktop-preview.png'),full_page=True,animations='disabled')
     page.click('[data-tab="candidates"]');assert page.locator('#candidate-rows tr').count()>0
     page.click('[data-tab="timeline"]');assert page.locator('.event').count()>40
     page.locator('.event summary').first.click();assert page.locator('.event[open] pre').is_visible()
     page.click('[data-tab="replay"]');page.locator('#replay-slider').fill('20');page.locator('#replay-slider').dispatch_event('input');assert page.locator('#replay-position').inner_text()=='20 / 40'
-    page.click('[data-tab="leaderboard"]');page.wait_for_function("!document.querySelector('#leaderboard-status').textContent.includes('Loading')")
-    assert 'No verified' in page.locator('#leaderboard-status').inner_text()
-    page.click('[data-scope="channel"]');page.wait_for_function("document.querySelector('#leaderboard-status').textContent.includes('Launch')")
+    page.click('[data-tab="leaderboard"]')
+    leaderboard_status = page.locator('#leaderboard-status')
+    expect(leaderboard_status).to_contain_text('No verified')
+    page.click('[data-scope="channel"]')
+    expect(leaderboard_status).to_contain_text('Launch')
     page.click('[data-tab="overview"]');page.click('#rules-open');assert page.locator('#rules-dialog').is_visible();page.click('[data-close="rules-dialog"]')
     viewports=[]
     for width,height in [(390,844),(320,740)]:
