@@ -1,0 +1,141 @@
+{
+ "evidence": {
+  "config_sha256": "06c33ba1e49aafdf8cd56813a9b1ac3c193bba6dc7d026f9adc9e6a12b142214",
+  "inputs": {
+   "description": "Dots and Boxes against a server-side Jev opponent, with deterministic replays and exportable analytics.",
+   "icon_sha256": "1c240b58ef933a6dcb67ea23c0f7dbe72cc32f3a95c5c0084d0c7ad1d037f9e2",
+   "language": "HTML",
+   "license": "MIT",
+   "override_sha256": null,
+   "owner": "jevplay-games",
+   "repo": "jev-dots-and-boxes",
+   "topics": [
+    "browser-game",
+    "cloudflare-workers",
+    "dots-and-boxes",
+    "javascript",
+    "jev",
+    "typesafe"
+   ],
+   "type": "game",
+   "visibility": "public"
+  },
+  "missing": [
+   "generation:docs/images/banner.png",
+   "generation:docs/images/card.svg",
+   "staged:docs/images/banner.png",
+   "staged:docs/images/card.svg"
+  ],
+  "outputs": {
+   "README.md": {
+    "sha256": "55c61749952a2c0c441d46b9f1e5ec8ec522e70f87963f0aeb322788fc52c509"
+   },
+   "assets/banner.png": {
+    "sha256": "3d66c6857ed7d3207b17d91f6870b9408a97517c608a9e65d20252dabf916f4b"
+   },
+   "docs/images/banner.png": {
+    "sha256": "86a85f0dd5214d6bb45f18c7c0ee6b1e7bdbca6292d752f798fb71adcd126e86"
+   },
+   "docs/images/card.svg": {
+    "sha256": "baaeed259da00bedfc1853ea043113710046a6883942a3fe8cc9dc37ef5b0fc1"
+   },
+   "reports/desktop-preview.png": {
+    "sha256": "3c09927c1dcb90106001bd777c81331a8e0ad4e7b7bb66d2338e466e699f0b3c"
+   }
+  },
+  "pending_jobs": false,
+  "scope": "recorded-outputs",
+  "version": 1
+ },
+ "outputs": {
+  "banner.png": {
+   "bytes": 43055,
+   "chips": [
+    {
+     "box": [
+      520,
+      257.9,
+      99.5,
+      38
+     ],
+     "kind": "key",
+     "source": "cli",
+     "text": "Node.js"
+    },
+    {
+     "box": [
+      631.5,
+      257.9,
+      80.1,
+      38
+     ],
+     "kind": "attr",
+     "source": "cli",
+     "text": "Tests"
+    },
+    {
+     "box": [
+      723.6,
+      257.9,
+      147.3,
+      38
+     ],
+     "kind": "attr",
+     "source": "cli",
+     "text": "CI workflows"
+    }
+   ],
+   "fingerprint": "080824b501f93e503aecf7eb21445e0d350a78dbaa852697e81820dc244644b5",
+   "icon_source": "family-wordmark",
+   "px": [
+    1280,
+    360
+   ],
+   "repository_id": 1380948146,
+   "scale": 1,
+   "sha256": "86a85f0dd5214d6bb45f18c7c0ee6b1e7bdbca6292d752f798fb71adcd126e86",
+   "staged_description": {
+    "live_description_sha256": "48f06008603fa3f0f28dc99d8112f0fe085cb25314f0787d7dd134d814539782",
+    "sha256": "23b56a610f1470850d22ece7c763dc6cce31e2680f91d5a414c1e5fe020931e7",
+    "text": "Box Score: play a browser dots-and-boxes game against Jev at jevplay.games."
+   }
+  },
+  "card.svg": {
+   "bytes": 16077,
+   "fingerprint": "1c953bf0d099e444a570f0837e4d8f77bdcdf6b0e9c60aefefb1d9b8972aa08a",
+   "repository_id": 1380948146,
+   "sha256": "baaeed259da00bedfc1853ea043113710046a6883942a3fe8cc9dc37ef5b0fc1",
+   "staged_description": {
+    "live_description_sha256": "48f06008603fa3f0f28dc99d8112f0fe085cb25314f0787d7dd134d814539782",
+    "sha256": "23b56a610f1470850d22ece7c763dc6cce31e2680f91d5a414c1e5fe020931e7",
+    "text": "Box Score: play a browser dots-and-boxes game against Jev at jevplay.games."
+   }
+  }
+ },
+ "provenance": {
+  "fingerprint": "98276da12605483c270b2f2f721f00edde31bebad97ee6b1a0a4e2015acdf41e",
+  "first_run_at": "2026-12-03T01:59:39Z",
+  "last_changed_at": "2026-12-03T02:01:20Z",
+  "last_run_at": "2026-12-03T02:01:20Z",
+  "publisher": "CompleteTech LLC",
+  "run_count": 2,
+  "skill": "github-showcase-skill",
+  "skill_url": "https://github.com/CompleteTech-Skills/github-showcase-skill",
+  "skill_version": "1.0.0",
+  "standard": "ct-std-v1",
+  "surfaces": [
+   "README.md",
+   "assets/banner.png",
+   "docs/images/banner.png",
+   "docs/images/card.svg",
+   "reports/desktop-preview.png"
+  ],
+  "target": {
+   "id": "jevplay-games/jev-dots-and-boxes",
+   "kind": "repo"
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
