@@ -19,7 +19,7 @@
 ![Play: box-score.jevplay.games](https://img.shields.io/badge/Play-box--score.jevplay.games-F386A1?style=flat-square&labelColor=1E1E1E)
 ![Status: live](https://img.shields.io/badge/Status-live-E551BA?style=flat-square&labelColor=1E1E1E)
 ![Node: 22.13+](https://img.shields.io/badge/Node-22.13%2B-F386A1?style=flat-square&labelColor=1E1E1E)
-![License: MIT](https://img.shields.io/badge/License-MIT-F386A1?style=flat-square&labelColor=1E1E1E)
+![License: MIT](https://img.shields.io/badge/License-MIT-DEDEDE?style=flat-square&labelColor=1E1E1E)
 
 [Quick start](#quick-start) · [How it works](#how-it-works) · [Analytics](#analytics) · [Export and audit](#export-and-audit) · [Tests and benchmarks](#tests-and-benchmarks) · [Discord and ranked play](#discord-and-ranked-play) · [Repository layout](#repository-layout) · [Contributing](#contributing)
 
