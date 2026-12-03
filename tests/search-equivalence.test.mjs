@@ -23,8 +23,12 @@ test('fast search equals the reference search near the end of a game (exact dept
     assert.deepEqual(evaluate(s,depth,b),evaluateReference(s,depth,a));assert.equal(b.nodes,a.nodes);
   }
 });
-test('the jev profile answers an opening position within a second of CPU',()=>{
-  const s=applyAction(createInitialState({size:4,firstPlayer:0}),{edgeId:0}).state;
-  const started=performance.now(),candidates=analyzeCandidates(s,'jev');
-  assert.equal(candidates.length,39);assert.ok(performance.now()-started<3000,'the jev search regressed to the slow implementation');
+test('the jev profile evaluates an opening position within three seconds of CPU time', () => {
+  const s = applyAction(createInitialState({size: 4, firstPlayer: 0}), {edgeId: 0}).state;
+  const started = process.cpuUsage();
+  const candidates = analyzeCandidates(s, 'jev');
+  const {user, system} = process.cpuUsage(started);
+  assert.equal(candidates.length, 39);
+  const cpuMilliseconds = (user + system) / 1000;
+  assert.ok(cpuMilliseconds < 3000, `Opening search used ${cpuMilliseconds.toFixed(0)} ms of CPU time`);
 });
