@@ -26,9 +26,9 @@
 .r8{grid-row:9}.c8{grid-column:9}
 /* Shell integration. brand.css owns the header; one set of secondary controls
    lives in #jv-controls, which brand.js moves between the sheet and the header. */
-/* The header is sticky, so whatever is scrolled into view (the "Skip to game" target, a keyboard-focused edge)
-   stops below it instead of underneath. --header-h tracks the header and is 0 where the header is hidden. */
-html{scroll-padding-top:calc(var(--header-h) + var(--sa-t) + var(--s2))}
+/* The header is sticky: brand.css and brand.js stop whatever is scrolled into view (the "Skip to game" target, a
+   keyboard-focused edge) below it. Do not add html{scroll-padding-top}: it makes the page jump when focus lands in the
+   header. --header-h tracks the header and is 0 where the header is hidden. */
 /* Toasts sit under the menu scrim (55) and sheet (60), so an open menu is never covered or blocked, and above
    the sticky header (50). */
 .toast{z-index:54}
