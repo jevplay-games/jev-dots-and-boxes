@@ -62,6 +62,8 @@ An active match is unique per owner. Ranked attempts are sequenced within an imm
 | `GET /api/matches/:id/export?format=...` | Full/replay/summary/JSONL/CSV/audit |
 | `POST /api/matches/:id/telemetry` | Explicitly consented, allowlisted UI diagnostics |
 | `GET /api/leaderboard` | World or verified community view |
+| `GET /api/reports/overview`, `/players`, `/matches` | Scoped reports over recorded results; see [REPORTS.md](REPORTS.md) |
+| `GET /api/reports/matches/:id/turns[/:key[/evidence]]` | Owner-only Jev log, one turn, or its sanitized evidence |
 | `GET /api/history` | Most recent 100 owned matches |
 | `GET /api/analytics` | Summaries of most recent 100 owned matches |
 | `GET /api/health` | Minimal application health response |
@@ -70,6 +72,6 @@ Mutation requests use an exact-origin check, session and CSRF token. Step reques
 
 ## UI and dependencies
 
-Three main client files (`index.html`, `game.css`, `game.js`) plus shared game/analytics modules and a small analysis Worker. Native buttons implement the board; native SVG elements display measured charts. No React, bundler, TypeSafe SDK, Discord.js, charting package, external font or image generator is required.
+Three main client files (`index.html`, `game.css`, `game.js`) plus shared game/analytics modules, a small analysis Worker, and the Reports modules (`reports.js`, `reports.css`, `report-core.js`, `report-model.js`). `report-core.js`, `reports.js` and `reports.css` are byte-identical in Slide Score. Native buttons implement the board; native SVG elements display measured charts. No React, bundler, TypeSafe SDK, Discord.js, charting package, external font or image generator is required.
 
 Local runtime: Node standard library and SQLite. Hosted runtime: Workers/D1 APIs. Optional development tooling: Wrangler for deployment and Python Playwright for browser checks. No font files or credentials are distributed.
