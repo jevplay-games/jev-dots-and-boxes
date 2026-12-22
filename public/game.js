@@ -13,8 +13,8 @@ $('telemetry-consent').checked=preferences.telemetry===true;
 function savePreferences(){try{localStorage.setItem('dots-preferences',JSON.stringify({difficulty:$('difficulty').value,telemetry:$('telemetry-consent').checked}));}catch{}}
 function toast(message){$('toast').textContent=message;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{$('toast').hidden=true;},6000);}
 let bearer=null; // set only inside a Discord Activity, where cookies are not sent
-async function api(path,method='GET',data){
-  const response=await fetch(path,{method,credentials:'same-origin',headers:{...(bearer?{Authorization:`Bearer ${bearer}`}:{}),...(data?{'Content-Type':'application/json','X-CSRF-Token':session?.csrf??''}:{})},...(data?{body:JSON.stringify(data)}:{})});
+async function api(path,method='GET',data,signal){
+  const response=await fetch(path,{method,credentials:'same-origin',...(signal?{signal}:{}),headers:{...(bearer?{Authorization:`Bearer ${bearer}`}:{}),...(data?{'Content-Type':'application/json','X-CSRF-Token':session?.csrf??''}:{})},...(data?{body:JSON.stringify(data)}:{})});
   const text=await response.text();let value=null;try{value=JSON.parse(text);}catch{}
   if(value===null){const e=Error(response.status>=500?'The server could not finish that request in time. Please try again.':`Unexpected response from the server (HTTP ${response.status}).`);e.status=response.status;e.code='bad_response';throw e;}
   if(!response.ok){const e=Error(value.message??value.error??'Request failed');e.status=response.status;e.code=value.error;throw e;}return value;
@@ -66,12 +66,18 @@ async function localOpponent(){
     searchNodes:candidates.reduce((n,c)=>n+(c.search?.nodes??0),0),searchCacheHits:candidates.reduce((n,c)=>n+(c.search?.cacheHits??0),0),allCandidatesExact:candidates.every(c=>c.search?.exact)});
   await localCommit(edgeId,'local',decisionId,candidates);
 }
+// After a reload the request sent by the previous page can still finish the opponent's move, so a refusal that only says
+// "the match has moved on" is answered by reading the match again. Without that the board stayed locked on the opponent's turn.
+const MOVED_ON=['stale_revision','revision_conflict','stale_decision','not_jev_turn','match_not_active'];
 async function advance(){
-  let waits=0;
+  let waits=0,moved=0;
   while(match?.status==='active'&&match.state.toMove===1){
     render();await new Promise(resolve=>setTimeout(resolve,200));
     if(online){
-      const next=await api(`/api/matches/${match.id}/step`,'POST',{operation:'jev_advance',requestId:crypto.randomUUID(),expectedRevision:match.revision});await acceptSnapshot(next);
+      let next;
+      try{next=await api(`/api/matches/${match.id}/step`,'POST',{operation:'jev_advance',requestId:crypto.randomUUID(),expectedRevision:match.revision});}
+      catch(e){if(!MOVED_ON.includes(e.code)||++moved>5)throw e;await refresh();continue;}
+      await acceptSnapshot(next);
       if(next.pending){if(++waits>50)throw Error('The decision is still pending. Reload to reconnect.');await new Promise(resolve=>setTimeout(resolve,700));}
     }else await localOpponent();
   }
@@ -89,24 +95,44 @@ async function advanceWithRetry(){
 async function action(edgeId){
   if(busy||match?.state.toMove!==0||match?.status!=='active')return;
   busy=true;render();
-  try{if(match.preview)await create();if(online)await acceptSnapshot(await api(`/api/matches/${match.id}/step`,'POST',{operation:'human_move',edgeId,requestId:crypto.randomUUID(),expectedRevision:match.revision}));else await localCommit(edgeId,'human');await advanceWithRetry();}
+  try{if(match.preview){await create();if(match.state.toMove!==0){await advanceWithRetry();return;}}if(online)await acceptSnapshot(await api(`/api/matches/${match.id}/step`,'POST',{operation:'human_move',edgeId,requestId:crypto.randomUUID(),expectedRevision:match.revision}));else await localCommit(edgeId,'human');await advanceWithRetry();}
   catch(e){toast(e.message);telemetry('network_error');if(online){try{await refresh();}catch{}}}
   finally{busy=false;render();}
 }
 /* Auto-start: the board is playable as soon as the page is, with no click.
-   Until now init() left a PREVIEW match on screen -- a board you could look at
-   but not play -- and waited for New game. This converts that preview into a
-   real match. It returns early unless the board is still that preview, so a
-   resumed server match and a restored offline match are both left alone and a
-   reload rejoins rather than opening a second match.
-   Ranked is taken only when the checkbox is enabled, the same gate the player
-   faces by hand (online, signed in, ranked capability, not local mode). $('mode')
+   It returns early while a match is in progress, so a resumed server match and a
+   restored offline match are both left alone and a reload rejoins rather than
+   opening a second match. A match that is already over is followed by a new one.
+   It never starts a ranked match: ranked counts a concession and a missed 24-hour
+   limit as losses, so the player must tick Ranked and press New game. $('mode')
    is already pinned to 'local' when the server reports no Jev, so an
    auto-started game is never relabeled as Jev. */
 async function autoStart(){
-  if(busy||!match?.preview)return;
-  $('ranked').checked=!$('ranked').disabled;
-  await startNew();
+  if(busy||!match||!match.preview&&match.status==='active')return;
+  // A community launch counts for one match, so it is not spent on an automatic practice game. The board is still
+  // playable: the first line drawn starts the match, ranked or not as the player has chosen.
+  if(match.preview&&online&&session?.user&&session.context)return;
+  $('ranked').checked=false;
+  const expired=!match.preview&&match.status==='forfeit'&&online;
+  const error=await startNew();
+  if(error&&online&&(match.preview||match.status!=='active'))await recoverStart(error);
+  else if(expired&&!error)toast('Your earlier match passed its 24-hour limit and was recorded as a concession. A new game has started.');
+}
+/* A refused or unanswered start must not leave a board nobody can play. The server may still have created the match
+   (the answer was lost, or another tab opened it), so ask first and rejoin it. Browser practice starts only when the
+   server says there is none; if it cannot say, nothing is started and the first line drawn tries again. */
+async function recoverStart(error){
+  try{
+    session=await api('/api/session','GET',undefined,AbortSignal.timeout(SESSION_TIMEOUT_MS));
+    if(session.activeMatchId){await acceptSnapshot(await api(`/api/matches/${session.activeMatchId}`));$('toast').hidden=true;return;}
+  }catch{return;}
+  await usePractice(`${error.message} This is browser practice, not Jev. Reload to try Jev again.`);await autoStart();
+}
+/* Everything stays in this browser from here on: an unfinished practice board is restored, otherwise a new one can start. */
+async function usePractice(message){
+  online=false;$('mode').value='local';$('mode').querySelector('[value="jev"]').disabled=true;session={capabilities:{}};
+  let restored=null;try{const raw=localStorage.getItem('dots-offline-match');if(raw){const m=JSON.parse(raw);if(m.status==='active'&&(await auditMatch(m)).ok)restored=m;}}catch{}
+  match=restored??blankMatch(true);render();toast(message);
 }
 async function startNew(){
   busy=true;$('new-dialog').close();render();
@@ -116,7 +142,7 @@ async function startNew(){
       else{await appendEvent(match,'player_resigned',{});match.status='forfeit';match.outcome='loss';match.finishedAt=Date.now();saveLocal();}
     }
     await create();await advance();
-  }catch(e){toast(e.message);if(online)try{await refresh();}catch{}}
+  }catch(e){toast(e.message);if(online)try{await refresh();}catch{}return e;}
   finally{busy=false;render();}
 }
 /* The board is built once per match and then updated in place, so a freshly
@@ -283,13 +309,15 @@ $('login').addEventListener('click',async()=>{
   location.href='/api/auth/discord'+(launch?'?launch='+encodeURIComponent(launch):'');
 });
 document.addEventListener('visibilitychange',()=>{telemetry('visibility_changed');if(document.visibilityState==='visible'&&online&&!busy)void refresh().catch(()=>{});});
+// Only the read-only session check has a deadline: without one, a stalled server left the page on "Preparing the board…".
+const SESSION_TIMEOUT_MS=10000;
 async function init(){
   if(new URLSearchParams(location.search).has('frame_id')){
     try{bearer=(await (await import('/activity.js')).signInWithDiscord(api)).token;}
     catch(e){toast(`Could not sign in through Discord. ${e.message}`);}
   }
   try{
-    session=await api('/api/session');setLoginLabel(session.user);
+    session=await api('/api/session','GET',undefined,AbortSignal.timeout(SESSION_TIMEOUT_MS));setLoginLabel(session.user);
     $('mode').value=session.capabilities.jev?'jev':'local';$('mode').querySelector('[value="jev"]').disabled=!session.capabilities.jev;
     if(launch&&session.user){try{await api('/api/session/context','POST',{launch});session=await api('/api/session');launch=null;toast('Discord community context verified. Enable Ranked before starting an official match.');}catch(e){toast(e.message);}}
     if(session.activeMatchId){
@@ -298,12 +326,11 @@ async function init(){
     }
     else{match=blankMatch(true);match.mode=$('mode').value;match.profile.model=session.capabilities.model;render();}
   }catch{
-    online=false;$('mode').value='local';$('mode').querySelector('[value="jev"]').disabled=true;session={capabilities:{}};
-    let restored=null;try{const raw=localStorage.getItem('dots-offline-match');if(raw){const m=JSON.parse(raw);if((await auditMatch(m)).ok)restored=m;}}catch{}
-    match=restored??blankMatch(true);render();toast('Application API unavailable. Local browser practice is active; no ranked scores will be submitted.');
+    await usePractice('Application API unavailable. Local browser practice is active; no ranked scores will be submitted.');
   }
   if(match.mode)$('mode').value=match.mode;if(match.difficulty)$('difficulty').value=match.difficulty;render();
   await autoStart();
-  if(!match.preview&&match.status==='active'&&match.state.toMove===1){busy=true;render();try{await advance();}catch(e){toast(e.message);}finally{busy=false;render();}}
+  // A resumed match is already being advanced above; a second loop would send a competing request.
+  if(!busy&&!match.preview&&match.status==='active'&&match.state.toMove===1){busy=true;render();try{await advance();}catch(e){toast(e.message);}finally{busy=false;render();}}
 }
 void init();
