@@ -5,7 +5,7 @@
   "node": "v22.24.0",
   "runtimeDependencies": 0,
   "validation": {
-    "nodeTestsPassed": 115,
+    "nodeTestsPassed": 116,
     "nodeTestsFailed": 0,
     "browserChecksPassed": 17,
     "browserMode": "embedded-source-with-real-HTTP-bridge",
