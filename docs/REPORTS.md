@@ -24,6 +24,7 @@ The server enforces these rules in `src/reports.js`; the page only mirrors them.
 - **My record** is every match owned by the caller's session or Discord account, practice included.
 - **World, Server and Channel** hold verified ranked results only. Server and Channel need the caller's own live, signed launch context, as the leaderboard does. A filter cannot widen them.
 - Community rows carry the leaderboard display name and match totals. They carry no user, match, server or channel ID and no moves. A match ID appears only on the caller's own rows.
+- Record, Players and Matches hold results only while their tab is on screen. Every load, scope change, refusal and tab change empties all three, hidden ones included, and an answer that arrives late is dropped.
 - A turn log, turn detail or evidence file is served to the match owner only. Anyone else gets the same 404 as for a match that does not exist.
 - Limits: 600 report requests and 3,000 log requests per session per hour.
 - The leaderboard's `nextCursor` holds a shortened hash of the board and a position. It used to hold the last player's Discord user ID and the server or channel ID in base64. Because it is now a position, a result that lands between two page loads can move a row across the page break. A cursor from another board, or an old one, gets a 400.

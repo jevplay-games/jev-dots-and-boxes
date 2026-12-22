@@ -301,7 +301,7 @@ async function showTab(next){
   for(const name of TABS)$(`${name}-panel`).hidden=name!==tab;
   try{
     if(REPORT_TABS.includes(tab)){if(tab==='log'&&match)logSeen=logKey();await reports.show(tab);return;}
-    reports.hideFilters();if(tab==='leaderboard'){await renderLeaderboard();return;}
+    reports.leave();if(tab==='leaderboard'){await renderLeaderboard();return;}
     await loadInspectedEvents();if(tab!==next)return;renderSubject();renderPanel();if(tab==='replay')telemetry('replay_opened');
   }catch(e){reportError(e);}
 }

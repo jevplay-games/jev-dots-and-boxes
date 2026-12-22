@@ -5,7 +5,7 @@
   "node": "v22.24.0",
   "runtimeDependencies": 0,
   "validation": {
-    "nodeTestsPassed": 116,
+    "nodeTestsPassed": 117,
     "nodeTestsFailed": 0,
     "browserChecksPassed": 17,
     "browserMode": "embedded-source-with-real-HTTP-bridge",
@@ -35,8 +35,8 @@
     },
     {
       "path": "public/game.js",
-      "bytes": 43296,
-      "gzipBytes": 14555
+      "bytes": 43290,
+      "gzipBytes": 14551
     },
     {
       "path": "public/games/box-score/analysis.js",
@@ -70,10 +70,10 @@
     },
     {
       "path": "public/reports.js",
-      "bytes": 33120,
-      "gzipBytes": 11094
+      "bytes": 33528,
+      "gzipBytes": 11256
     }
   ],
-  "totalPublicBytes": 193646,
-  "totalPublicGzipBytes": 63246
+  "totalPublicBytes": 194048,
+  "totalPublicGzipBytes": 63404
 }
