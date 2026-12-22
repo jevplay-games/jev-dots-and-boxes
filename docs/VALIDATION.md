@@ -6,7 +6,7 @@ Packaging date: 2026-09-22. Runtime: Node v22.16.0 on Linux, built-in SQLite; br
 
 | Check | Executed result | Evidence |
 |---|---|---|
-| Node unit/integration suite | **63 passed, 0 failed, 0 skipped** at packaging; the suite has grown since, and `reports/test-results.txt` holds the latest run (85 passed, 0 failed, 0 skipped on 2026-10-14, Node v24.15.0, for the Box Score rename) | `reports/test-results.txt` |
+| Node unit/integration suite | **63 passed, 0 failed, 0 skipped** at packaging; the suite has grown since, and `reports/test-results.txt` holds the latest run (115 passed, 0 failed, 0 skipped on 2026-12-22, Node v22.24.0, for the Reports view) | `reports/test-results.txt` |
 | One-box exhaustive move orders | Both starters × 24 complete edge permutations | `tests/rules.test.mjs` |
 | Seeded complete games | 1,000 deterministic rule-invariant checks | `tests/rules.test.mjs` |
 | Independent exact-search oracle | 20 sampled five-edge endgames, every legal root compared | `tests/rules.test.mjs` |
@@ -14,6 +14,8 @@ Packaging date: 2026-09-22. Runtime: Node v22.16.0 on Linux, built-in SQLite; br
 | Complete mocked Jev ranked game | Every provider decision and final replay audited | `tests/api.test.mjs` |
 | Concurrency and stale requests | Single committed decision under concurrent requests | `tests/api.test.mjs` |
 | Discord and OAuth boundaries | Generated Ed25519 signatures, mocked consent/token response, state binding and session rotation | `tests/auth.test.mjs` |
+| Reports API and evidence | 12 tests: scope and owner access, denominators, failed and retried turns, planted-secret allowlist check, no other player's ID in any public response (plain, base64 or hex), exact ties and rounding, older journals | `tests/reports.test.mjs` |
+| Reports page | 7 tests run the real page script in a small stand-in DOM: view switching, untouched match, keyboard, Jev log, flag, review and save with no request sent. No layout or real browser | `tests/reports-page.test.mjs` |
 | Leaderboard scope and pagination | World/server/channel isolation, version separation, ties and 27-user pagination fixture | `tests/api.test.mjs` |
 | Browser UI | **17 interaction/layout checks passed**, no uncaught page errors | `reports/browser-tests.json` |
 | Local paired benchmark | **12 complete games, six seat pairs**, no live provider attempts | `reports/benchmark/` |
@@ -25,7 +27,7 @@ Tests include malformed/invalid provider outputs, timeouts, retries, fallback de
 
 Administrative policy in the packaging browser blocked top-level navigation. Browser tests therefore used the application's actual HTML/CSS/JS in an embedded document, with HTTP bridged to the real local API and the analysis worker sourced from the actual modules.
 
-The test completed a board, navigated with keyboard controls, audited the journal, inspected candidates and events, scrubbed a replay, opened rankings and rules, and checked horizontal overflow at **390 px and 320 px**. Screenshots are actual renders of the implemented interface.
+The test completed a board, navigated with keyboard controls, audited the journal, inspected candidates and events, scrubbed a replay, opened rankings and rules, and checked horizontal overflow at **390 px and 320 px**. Screenshots are actual renders of the implemented interface; they predate the Reports view. `scripts/browser-test.py` was updated for Reports on 2026-12-22 but not run, because no browser was available there.
 
 This method **does not validate native navigation, deployment CSP enforcement, browser cookie attributes, OAuth redirects or file-download behavior**. The test script includes a normal-navigation path for execution on an unrestricted machine. API tests separately inspect response headers, cookies, authorization and mocked OAuth behavior.
 

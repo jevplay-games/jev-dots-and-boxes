@@ -101,6 +101,7 @@ flowchart LR
 | Interface | Responsive vanilla HTML/CSS/JS, keyboard edges, accessible move list, in-page rules |
 | Opponents | Clearly labeled local practice; server-side Jev; Easy, Normal, Hard and Jev profiles |
 | Decision evidence | Every legal candidate, tactical features, bounded search, selected edge, full valid probability distribution |
+| Reports | A view of its own beside Play: my record, players, world, Discord server and channel, trends, match explorer, and a Jev log of every opponent turn |
 | Analytics | Live overview, score/latency charts, candidate inspector, expandable event timeline, metrics catalog |
 | Replay | Scrubbing, playback, strict import, compact export, full evidence audit without provider calls |
 | Identity | Discord authorization-code flow, identify scope, secure production session cookies, CSRF/origin checks |
@@ -113,7 +114,13 @@ flowchart LR
 
 ## Analytics
 
-The **Overview** displays actual recorded values, not prepopulated demonstration data. The **Candidates** tab lets you inspect any recorded opponent decision. The **Event timeline** exposes ordered event payloads. Exports retain more detail than the compact interface displays.
+The page has two views. **Play** holds the board. **Reports** hides it and leaves the match exactly where it was:
+
+- **Record, Players and Matches** cover your own record, the world, and the Discord server or channel you launched from, with filters, trends and sample sizes.
+- **Jev log** lists every opponent turn: the position, legal lines, the question Jev was asked, its choice and probabilities, what was played, timing and errors. On a decision Jev made, you can name a better line and save sanitized JSON evidence, labeled Jagged, to share with TypeSafe yourself. Nothing is sent.
+- **Match analytics** displays actual recorded values, not prepopulated demonstration data. **Candidates** lets you inspect any recorded opponent decision. **Event timeline** exposes ordered event payloads. Exports retain more detail than the compact interface displays.
+
+[Reports](docs/REPORTS.md) defines every figure, who can see what, and what the evidence file holds.
 
 Recorded evidence includes:
 
@@ -214,7 +221,7 @@ migrations/             SQLite / D1 schema and indexes
 scripts/                Local server, SQLite adapter, audit/export/browser tools
 bench/                  Reproducible paired evaluation runner
 tests/                  Node tests and mock-service fixtures
-docs/                   Architecture, security, analytics and deployment
+docs/                   Reports, architecture, security, analytics and deployment
 reports/                Executed test output, local benchmark evidence, screenshots
 ```
 

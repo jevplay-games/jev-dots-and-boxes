@@ -55,7 +55,8 @@ export async function openPage({html,script,origin,search='',hash='',fetch:serve
     getElementById:id=>[...root.walk()].find(e=>e.id===id)??null,querySelector:s=>root.querySelector(s),querySelectorAll:s=>root.querySelectorAll(s),addEventListener:(t,f)=>{(listeners[t]??=[]).push(f);}};
   document.body=root.querySelector('body');
   set('document',document);set('Node',Node);set('window',globalThis);set('localStorage',localStorage);set('sessionStorage',memoryStorage());
-  set('location',{href:origin+'/'+search+hash,search,hash,pathname:'/',origin,reload(){}});set('history',{replaceState(){}});set('addEventListener',()=>{});
+  const urls=[],windowListeners={},address={href:origin+'/'+search+hash,search,hash,pathname:'/',origin,reload(){}},put=url=>{address.hash=url.includes('#')?url.slice(url.indexOf('#')):'';};
+  set('location',address);set('history',{replaceState(_s,_t,url){put(String(url));},pushState(_s,_t,url){urls.push(String(url));put(String(url));}});set('addEventListener',(t,f)=>{(windowListeners[t]??=[]).push(f);});
   set('Option',function Option(text,value){const o=new Node('option');o.append(text);o.setAttribute('value',value);return o;});set('confirm',()=>true);set('innerWidth',1024);set('innerHeight',768);
   set('setTimeout',(fn,ms,...a)=>{const t=wait(()=>{if(page.alive)fn(...a);},ms);if(ms>2000)t.unref();return t;});
   set('fetch',(path,init={})=>new Promise((resolve,reject)=>{const mine=f=>v=>{if(page.alive)f(v);};serve(String(path),init).then(mine(resolve),mine(reject));}));
@@ -66,6 +67,6 @@ export async function openPage({html,script,origin,search='',hash='',fetch:serve
     postMessage(data){void this.ready.then(s=>s.onmessage({data}));}});
   await import(`${script}?page=${Math.random()}`);
   const $=id=>document.getElementById(id);
-  return {$,localStorage,document,text:id=>$(id).textContent,emit:type=>{for(const f of listeners[type]??[])f({type});}};
+  return {$,localStorage,document,urls,windowListeners,text:id=>$(id).textContent,emit:type=>{for(const f of listeners[type]??[])f({type});}};
 }
 export const closePage=()=>{if(live)live.alive=false;live=null;globalThis.setTimeout=wait;};

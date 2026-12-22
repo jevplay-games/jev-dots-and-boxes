@@ -1,11 +1,11 @@
 {
   "package": "jev-box-score",
   "version": "1.0.0",
-  "builtAt": "2026-10-15T07:13:32.221610+00:00",
-  "node": "v24.15.0",
+  "builtAt": "2026-12-22T19:27:19.231293+00:00",
+  "node": "v22.24.0",
   "runtimeDependencies": 0,
   "validation": {
-    "nodeTestsPassed": 85,
+    "nodeTestsPassed": 115,
     "nodeTestsFailed": 0,
     "browserChecksPassed": 17,
     "browserMode": "embedded-source-with-real-HTTP-bridge",
@@ -13,7 +13,8 @@
     "benchmarkJournalsAudited": 12,
     "liveProviderCalls": 0,
     "realDiscordTested": false,
-    "cloudflareDeployed": false
+    "cloudflareDeployed": false,
+    "browserNote": "The browser checks were last run before the Reports view was added."
   },
   "metricAndEvidenceDefinitions": 109,
   "assets": [
@@ -29,13 +30,13 @@
     },
     {
       "path": "public/game.css",
-      "bytes": 27514,
-      "gzipBytes": 6748
+      "bytes": 27311,
+      "gzipBytes": 6781
     },
     {
       "path": "public/game.js",
-      "bytes": 35064,
-      "gzipBytes": 11698
+      "bytes": 43296,
+      "gzipBytes": 14555
     },
     {
       "path": "public/games/box-score/analysis.js",
@@ -49,10 +50,30 @@
     },
     {
       "path": "public/index.html",
-      "bytes": 16293,
-      "gzipBytes": 5306
+      "bytes": 20121,
+      "gzipBytes": 6005
+    },
+    {
+      "path": "public/report-core.js",
+      "bytes": 19022,
+      "gzipBytes": 6972
+    },
+    {
+      "path": "public/report-model.js",
+      "bytes": 15513,
+      "gzipBytes": 5756
+    },
+    {
+      "path": "public/reports.css",
+      "bytes": 8556,
+      "gzipBytes": 2348
+    },
+    {
+      "path": "public/reports.js",
+      "bytes": 33120,
+      "gzipBytes": 11094
     }
   ],
-  "totalPublicBytes": 105578,
-  "totalPublicGzipBytes": 33487
+  "totalPublicBytes": 193646,
+  "totalPublicGzipBytes": 63246
 }
