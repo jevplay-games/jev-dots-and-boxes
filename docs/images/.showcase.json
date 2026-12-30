@@ -1,0 +1,81 @@
+{
+ "config_sha256": "49c38d02734507c6293afc1c3f4fec704969d03c9bd1df4b1661dd924e1b857a",
+ "fingerprint": "10893bd024267a479025b46dab8d1d09995f918c0698626e6ec82c134905d33e",
+ "inputs": {
+  "description": "Box Score: play a dots and boxes game against a server-side Jev opponent, with deterministic replays and exportable analytics.",
+  "icon_sha256": null,
+  "language": "HTML",
+  "license": "MIT",
+  "override_sha256": "ec747da329f947be58bbcac9ba2f13c07d74300be795306d6c4b395f23ea9c67",
+  "owner": "jevplay-games",
+  "repo": "jev-dots-and-boxes",
+  "topics": [
+   "browser-game",
+   "cloudflare-workers",
+   "dots-and-boxes",
+   "javascript",
+   "jev",
+   "typesafe"
+  ],
+  "type": "game",
+  "visibility": "public"
+ },
+ "outputs": {
+  "banner.png": {
+   "bytes": 90797,
+   "chips": [
+    {
+     "box": [
+      520,
+      253.9,
+      88.0,
+      38
+     ],
+     "kind": "key",
+     "source": "override",
+     "text": "Game"
+    },
+    {
+     "box": [
+      620.0,
+      253.9,
+      139.1,
+      38
+     ],
+     "kind": "attr",
+     "source": "override",
+     "text": "Node 22.13+"
+    },
+    {
+     "box": [
+      771.1,
+      253.9,
+      63.6,
+      38
+     ],
+     "kind": "attr",
+     "source": "override",
+     "text": "MIT"
+    }
+   ],
+   "fingerprint": "10893bd024267a479025b46dab8d1d09995f918c0698626e6ec82c134905d33e",
+   "icon_source": "family-wordmark",
+   "px": [
+    2560,
+    720
+   ],
+   "repository_id": 1380948146,
+   "scale": 2,
+   "sha256": "f2799d108b3024366cb860a2b60b217a7d2154c13ca396da9a1e8957b077dfa9"
+  },
+  "card.svg": {
+   "bytes": 17685,
+   "fingerprint": "10893bd024267a479025b46dab8d1d09995f918c0698626e6ec82c134905d33e",
+   "repository_id": 1380948146,
+   "sha256": "a24ddc8b910b3f89e746f3899d10b443e3f99775608d925ab7a874af2df3000d"
+  }
+ },
+ "schema": 1,
+ "skill_version": "1.0.0",
+ "standard": "ct-std-v1"
+}
