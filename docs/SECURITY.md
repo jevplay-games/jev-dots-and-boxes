@@ -58,6 +58,8 @@ UTC and elapsed wall time are for cross-request presentation. `clock.monotonicMs
 
 Identity fields: Discord ID, display name, avatar reference and account timestamps. Community IDs remain in trusted attribution/session storage and are not exported in public world results or match evidence. Match IDs are pseudonymous and correlatable, not anonymous.
 
+Reports never return another player's moves, decisions or match ID, and evidence for TypeSafe is built on the server from an allowlist. `tests/reports.test.mjs` checks the evidence against planted secrets, and every leaderboard and report response against other players' IDs, plain and encoded. The leaderboard page cursor holds a position, never a Discord ID. A flagged decision (the better line and the reason) is kept only in the player's own browser storage. See [REPORTS.md](REPORTS.md).
+
 Required gameplay analytics contain board state, action IDs, provider evidence and operational timing. Optional UI telemetry is off by default and accepts a small fixed event vocabulary. It stores no chat, keystrokes, cursor traces, page URL, email or arbitrary text. Optional telemetry is labeled client-asserted and has no authority over outcomes.
 
 Application request logs retain normalized route labels, method, status, duration and an enumerated error code—not raw query strings, headers or request bodies. Unknown paths are logged as `/api/unknown`. Export scripts do not include session or OAuth tables.

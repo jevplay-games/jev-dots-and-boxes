@@ -47,7 +47,8 @@ export async function createMatch(env,s,b){
   const sequence=await first(env,'SELECT COALESCE(MAX(attempt_no),-1)+1 AS next FROM matches WHERE owner_key=? AND pool_id=? AND ranked=?',s.ownerKey,pool,Number(ranked));
   const attempt=sequence.next,firstPlayer=ranked?attempt%2:b.firstPlayer===1?1:0,now=Date.now();
   let context=null,launchHash=null;
-  if(s.pending_launch_hash&&s.user_id){
+  // An unused launch that has expired is ignored: it used to refuse every later match in the same session.
+  if(s.pending_launch_hash&&s.user_id&&await first(env,'SELECT 1 AS live FROM discord_launches WHERE token_hash=? AND expires_at>?',s.pending_launch_hash,Date.now())){
     context=await launchContext(env,s.pending_launch_hash,s.user_id);launchHash=context.launchHash;
     if(await first(env,'SELECT id FROM matches WHERE launch_hash=?',launchHash))fail(409,'launch_used','Invoke /play again for a new community match.');
   }

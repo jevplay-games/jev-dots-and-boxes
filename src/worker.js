@@ -3,6 +3,7 @@ import {interaction} from './discord.js';
 import {activityConfig,createActivitySession} from './activity.js';
 import {createMatch,stepMatch,loadMatch,snapshot,matchExport,expireMatches} from './matches.js';
 import {leaderboard,personalHistory} from './leaderboard.js';
+import {report,matchTurns} from './reports.js';
 import {json,body,fail,responseSecurity,operation,run,all,quota,allowedOrigin} from './common.js';
 import {GAME_ID} from '../public/games/box-score/rules.js';
 import {summarize,statistics} from '../public/analytics.js';
@@ -29,6 +30,10 @@ async function routes(request,env){
     const rows=await all(env,'SELECT record_json FROM matches WHERE owner_key=? ORDER BY created_at DESC LIMIT 100',s.ownerKey),summaries=rows.map(r=>summarize(JSON.parse(r.record_json)));
     return json({matches:summaries,total:summaries.length,limit:100,decisionLatencyMeansMs:statistics(summaries.map(x=>x.latencyMs.mean)),note:'Filtered to your own most recent 100 matches. Do not compare mixed opponent pools.'});
   }
+  const view=path.match(/^\/api\/reports\/(overview|players|matches)$/);
+  if(view&&request.method==='GET')return report(request,env,s,view[1]);
+  const log=path.match(/^\/api\/reports\/matches\/([a-f0-9-]{36})\/turns(?:\/(\d{1,6})(\/evidence)?)?$/);
+  if(log&&request.method==='GET')return matchTurns(request,env,s,log[1],log[2]===undefined?null:Number(log[2]),!!log[3]);
   const match=path.match(/^\/api\/matches\/([a-f0-9-]{36})(?:\/(step|events|export|telemetry))?$/);
   if(match){
     const [,id,action]=match;
@@ -64,8 +69,8 @@ export default {
     if(new URL(request.url).pathname.startsWith('/api/')&&env.DB){
       // No query strings, IPs, names, cookies, request text or provider keys.
       const rawPath=new URL(request.url).pathname;
-      const known=new Set(['/api/health','/api/session','/api/auth/discord','/api/auth/discord/callback','/api/activity/config','/api/activity/session','/api/discord/interactions','/api/leaderboard','/api/logout','/api/session/context','/api/matches','/api/history','/api/analytics']);
-      const route=known.has(rawPath)?rawPath:/^\/api\/matches\/[a-f0-9-]{36}(?:\/(step|events|export|telemetry))?$/.test(rawPath)?rawPath.replace(/[a-f0-9-]{36}/,':match'):'/api/unknown';
+      const known=new Set(['/api/health','/api/session','/api/auth/discord','/api/auth/discord/callback','/api/activity/config','/api/activity/session','/api/discord/interactions','/api/leaderboard','/api/logout','/api/session/context','/api/matches','/api/history','/api/analytics','/api/reports/overview','/api/reports/players','/api/reports/matches']);
+      const route=known.has(rawPath)?rawPath:/^\/api\/matches\/[a-f0-9-]{36}(?:\/(step|events|export|telemetry))?$/.test(rawPath)?rawPath.replace(/[a-f0-9-]{36}/,':match'):/^\/api\/reports\/matches\/[a-f0-9-]{36}\/turns(?:\/\d{1,6}(?:\/evidence)?)?$/.test(rawPath)?rawPath.replace(/[a-f0-9-]{36}/,':match').replace(/\/turns\/\d+/,'/turns/:turn'):'/api/unknown';
       ctx.waitUntil(operation(env,'http_request',{route,method:request.method,status:response.status,latencyMs:performance.now()-started,errorCode}).catch(()=>{}));
     }
     return responseSecurity(response,new URL(request.url));
