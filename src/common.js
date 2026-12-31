@@ -48,10 +48,19 @@ export async function operation(env,type,data){
 }
 // Discord shows an Activity inside its own iframe. Only a page loaded with Discord's frame_id may be framed, and only by Discord.
 export const ACTIVITY_FRAME_ANCESTORS='frame-ancestors https://discord.com https://ptb.discord.com https://canary.discord.com';
+// Google Tag Manager and Analytics (public/site-tags.js), for pages outside Discord only.
+function allowGoogleTags(policy){
+  const tags='https://www.googletagmanager.com',analytics='https://*.google-analytics.com';
+  return policy.replace("script-src 'self'",`$& ${tags}`).replace("img-src 'self' data:",`$& ${tags} ${analytics}`).replace("connect-src 'self'",`$& ${tags} ${analytics}`);
+}
 export function responseSecurity(response,url=null){
   const h=new Headers(response.headers);h.set('X-Content-Type-Options','nosniff');h.set('Referrer-Policy','no-referrer');h.set('X-Frame-Options','DENY');
   h.set('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'");
-  if(url&&!url.pathname.startsWith('/api/')&&url.searchParams.has('frame_id')){h.delete('X-Frame-Options');h.set('Content-Security-Policy',h.get('Content-Security-Policy').replace("frame-ancestors 'none'",ACTIVITY_FRAME_ANCESTORS));}
+  if(url&&!url.pathname.startsWith('/api/')){
+    const policy=h.get('Content-Security-Policy');
+    if(url.searchParams.has('frame_id')){h.delete('X-Frame-Options');h.set('Content-Security-Policy',policy.replace("frame-ancestors 'none'",ACTIVITY_FRAME_ANCESTORS));}
+    else h.set('Content-Security-Policy',allowGoogleTags(policy));
+  }
   h.set('Permissions-Policy','camera=(), microphone=(), geolocation=()');
   return new Response(response.body,{status:response.status,headers:h});
 }

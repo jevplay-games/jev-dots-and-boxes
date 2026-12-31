@@ -47,9 +47,14 @@ npx wrangler secret put DISCORD_CLIENT_SECRET
 
 Add `DISCORD_CLIENT_ID` and `DISCORD_PUBLIC_KEY` to the Worker variables. The latter is Discord's public Ed25519 verification key, not the client secret. Keep the pinned `JEV_MODEL` available to your TypeSafe account.
 
+`wrangler.jsonc` describes the planned rename. Do not run `npm run deploy` or a plain `wrangler deploy` before the cutover: it would create a second Worker, `jev-box-score`, without secrets and claim the live hostname. Until then, use `wrangler.live.jsonc` (Worker `jev-dots-and-boxes`, only the `dots-and-boxes.jevplay.games` route). First, in the copy you deploy, put the live hostname in the `og:url`, `og:image` and `twitter:image` tags:
+
 ```sh
-npx wrangler deploy
+sed -i 's#https://box-score\.jevplay\.games#https://dots-and-boxes.jevplay.games#g' public/index.html
+npm run deploy:live
 ```
+
+Do not commit that edit. After the cutover, delete `wrangler.live.jsonc`, its test and the `deploy:live` script, and use `npm run deploy`.
 
 Authenticate Wrangler through its own normal flow. No Cloudflare account or deployment was authorized during package creation. Pin the deployment-tool version in your own release workflow after its live smoke test; the package does not claim a tested Wrangler version.
 

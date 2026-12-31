@@ -1,22 +1,25 @@
 import {all,first,fail,json} from './common.js';
 import {poolId} from './matches.js';
+import {sha256} from '../public/analytics.js';
 import {PROFILES} from '../public/games/box-score/analysis.js';
+/** The caller's own live Discord launch, or a refusal. Shared by the leaderboard and Reports, so both scopes follow one rule. */
+export function communityContext(session){
+  if(!session?.user_id||!session.context_json)fail(403,'community_context_required','Launch from Discord to view this community.');
+  const context=JSON.parse(session.context_json);if(context.expiresAt<=Date.now())fail(403,'community_context_expired','Launch from Discord again to renew community access.');
+  return context;
+}
 export async function leaderboard(request,env,session){
   const q=new URL(request.url).searchParams,scope=q.get('scope')??'world',difficulty=q.get('difficulty')??'normal',period=q.get('period')??'month';
   if(!['world','server','channel'].includes(scope)||!PROFILES[difficulty]||!['month','all'].includes(period))fail(400,'invalid_filters');
-  let context=null;
-  if(scope!=='world'){
-    if(!session?.user_id||!session.context_json)fail(403,'community_context_required','Launch from Discord to view this community.');
-    context=JSON.parse(session.context_json);if(context.expiresAt<=Date.now())fail(403,'community_context_expired','Launch from Discord again to renew community access.');
-  }
+  const context=scope==='world'?null:communityContext(session);
   const pool=await poolId(env,difficulty),season=new Date().toISOString().slice(0,7),args=[pool];
   let where="m.pool_id=? AND m.ranked=1 AND m.verified=1 AND m.status IN('completed','forfeit')";
   if(period==='month'){where+=' AND m.season_id=?';args.push(season);}
   if(scope==='server'){where+=' AND m.guild_id=?';args.push(context.guildId);}
   if(scope==='channel'){where+=' AND m.guild_id=? AND m.channel_id=?';args.push(context.guildId,context.channelId);}
-  const signature=[scope,difficulty,period,pool,scope==='world'?'':scope==='server'?context.guildId:context.channelId].join(':');
-  let last=null;
-  if(q.get('cursor')){try{if(q.get('cursor').length>2000)throw Error();last=JSON.parse(atob(q.get('cursor')));if(last.signature!==signature||!Number.isFinite(last.key)||!/^\d{5,30}$/.test(last.id))throw Error();}catch{fail(400,'invalid_cursor');}}
+  const signature=(await sha256([scope,difficulty,period,pool,scope==='world'?'':scope==='server'?context.guildId:context.channelId].join(':'))).slice(0,16);
+  let offset=0;
+  if(q.get('cursor')){try{if(q.get('cursor').length>2000)throw Error();const last=JSON.parse(atob(q.get('cursor')));if(last.signature!==signature||!Number.isInteger(last.offset)||last.offset<1||last.offset>100000)throw Error();offset=last.offset;}catch{fail(400,'invalid_cursor');}}
   const sql=`WITH totals AS (
     SELECT m.user_id,COUNT(*) games,
       SUM(CASE WHEN outcome='win' THEN 1 ELSE 0 END) wins,
@@ -35,12 +38,11 @@ export async function leaderboard(request,env,session){
     SELECT *,CASE WHEN eligible=1 THEN DENSE_RANK() OVER (ORDER BY eligible DESC,score_rate DESC) ELSE NULL END rank,
       CASE WHEN eligible=1 THEN score_rate ELSE -1 END sort_key FROM scored
   ) SELECT r.*,u.display_name FROM ranked r JOIN users u ON r.user_id=u.discord_id
-  ${last?'WHERE (sort_key<? OR (sort_key=? AND user_id>?))':''}
-  ORDER BY sort_key DESC,user_id ASC LIMIT 26`;
-  if(last)args.push(last.key,last.key,last.id);
+  ORDER BY sort_key DESC,user_id ASC LIMIT 26 OFFSET ?`;
+  args.push(offset);
   const rows=await all(env,sql,...args),more=rows.length>25;rows.splice(25);
-  const tail=rows.at(-1),nextCursor=more?btoa(JSON.stringify({signature,key:tail.sort_key,id:tail.user_id})):null;
-  // Discord user IDs are needed for the opaque cursor only, not exposed as columns.
+  // The cursor is readable by anyone who decodes it, so it holds a position and never a player's Discord ID.
+  const nextCursor=more?btoa(JSON.stringify({signature,offset:offset+rows.length})):null;
   return json({scope,difficulty,period,poolId:pool,minimumPerSeat:10,rows:rows.map(({user_id,sort_key,points0,points1,...r})=>r),nextCursor,ranking:'Seat-balanced match score rate; equal rates share rank.'});
 }
 export async function personalHistory(env,session){

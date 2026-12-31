@@ -2,6 +2,8 @@
 
 The application captures detailed game, candidate, provider, integrity and operational evidence. **Full match JSON is the primary evidence artifact.** The interface, summary and CSV tables are derived views. Analytics are not a hidden-thought transcript, player-surveillance feed or proof of unaided human skill.
 
+This page defines the single-match evidence and exports. For the scoped figures, the match explorer and the Jev log, see [REPORTS.md](REPORTS.md).
+
 ## Collection layers
 
 | Layer | Captured evidence | Authority / durability |
@@ -74,7 +76,7 @@ The hash is SHA-256 of recursively key-sorted JSON of the event excluding its ow
 
 ## Interface and exports
 
-Overview presents live score and latency charts plus grouped quantitative metrics. Candidates presents any recorded opponent decision. Event timeline expands exact payloads. Replay scrubs or plays the sequence without making inference requests.
+Reports holds these tabs, for the match in Play or any other match you own. Match analytics presents live score and latency charts plus grouped quantitative metrics. Candidates presents any recorded opponent decision. Event timeline expands exact payloads. Replay scrubs or plays the sequence without making inference requests.
 
 The export dialog exposes full JSON, compact replay, summary, audit, journal JSONL and flat CSV tables. CLI:
 
