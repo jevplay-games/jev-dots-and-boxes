@@ -40,7 +40,7 @@ test('the view tabs work with the arrow keys and Back, and a link to Reports sti
   globalThis.location.hash='#reports/matches';for(const f of page.windowListeners.popstate)f();await until(()=>page.$('matches-panel').querySelectorAll('[data-open-match]').length===1,'matches');assert.equal(page.$('reports').hidden,false);
   page.$('report-tab-matches').focus();press(page,'ArrowRight');assert.equal(page.document.activeElement.id,'report-tab-leaderboard');assert.equal(page.$('leaderboard-panel').hidden,false);assert.equal(page.$('matches-panel').hidden,true);press(page,'End');assert.equal(page.document.activeElement.id,'report-tab-replay');
 });
-test('a decision can be inspected, flagged, reviewed and saved, and nothing is sent',async t=>{
+test('a decision can be inspected, flagged, reviewed and saved, and the file is not sent',async t=>{
   const v=await visitor(t),page=await v.open();await playable(page);for(let i=0;i<2;i++)await draw(page);
   let saved=null;const make=URL.createObjectURL;URL.createObjectURL=blob=>{saved=blob;return 'blob:fixture';};t.after(()=>{URL.createObjectURL=make;});
   await reports(page);await tab(page,'log',()=>turns(page).length>=2);assert.match(page.text('log-panel'),/decided by Jev/);const posts=v.posts();turns(page)[0].click();await until(()=>page.$('flag-build'),'the turn');
@@ -49,7 +49,7 @@ test('a decision can be inspected, flagged, reviewed and saved, and nothing is s
   page.$('flag-build').click();await until(()=>/Choose a legal move/.test(page.text('flag-status')),'the prompt');assert.equal(page.$('flag-download'),null);
   page.$('flag-move').value=page.$('flag-move').options[1].getAttribute('value');page.$('flag-reason').value='It keeps the long chain closed. Ask me@example.com';page.$('flag-build').click();await until(()=>page.$('flag-download'),'the review');
   assert.equal(saved,null,'the file is shown before it can be saved');assert.match(page.text('flag-review'),/Check the file/);assert.match(page.text('flag-review'),/replaced with \[removed\]/);
-  page.$('flag-download').click();const file=JSON.parse(await saved.text());assert.equal(file.label,'Jagged');assert.equal(file.decision.chosenBy,'jev');assert.ok(file.report.expectedMove.id);assert.ok(!JSON.stringify(file).includes('me@'));assert.match(page.text('flag-status'),/Nothing was sent/);
+  page.$('flag-download').click();const file=JSON.parse(await saved.text());assert.equal(file.label,'Jagged');assert.equal(file.decision.chosenBy,'jev');assert.ok(file.report.expectedMove.id);assert.ok(!JSON.stringify(file).includes('me@'));assert.match(page.text('flag-status'),/The file was not sent anywhere/);
   assert.equal(v.posts(),posts,'no request carries the flag or the reason');assert.ok(!v.log.some(e=>(e.path+e.body).includes('long chain')));
   await tab(page,'log',()=>page.$('log-panel').querySelectorAll('td').some(c=>c.textContent==='Flagged'));turns(page)[0].click();await until(()=>page.$('flag-reason')?.value.includes('long chain'),'the saved flag');
   page.$('turn-detail').querySelectorAll('button').find(b=>b.textContent==='Open in replay').click();await until(()=>!page.$('replay-panel').hidden&&/^\d+ \/ \d+$/.test(page.text('replay-position')),'the replay');assert.equal(page.text('replay-position').split(' ')[0],/Turn (\d+)/.exec(detail)[1],'the replay opens at the same line');

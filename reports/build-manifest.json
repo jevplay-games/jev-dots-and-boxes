@@ -1,11 +1,11 @@
 {
   "package": "jev-box-score",
   "version": "1.0.0",
-  "builtAt": "2026-12-31T21:36:21.098761+00:00",
+  "builtAt": "2026-12-31T21:45:25.433612+00:00",
   "node": "v22.23.5",
   "runtimeDependencies": 0,
   "validation": {
-    "nodeTestsPassed": 130,
+    "nodeTestsPassed": 131,
     "nodeTestsFailed": 0,
     "browserChecksPassed": 17,
     "browserMode": "embedded-source-with-real-HTTP-bridge",
@@ -70,8 +70,8 @@
     },
     {
       "path": "public/reports.js",
-      "bytes": 33528,
-      "gzipBytes": 11256
+      "bytes": 33546,
+      "gzipBytes": 11263
     },
     {
       "path": "public/site-tags.js",
@@ -84,6 +84,6 @@
       "gzipBytes": 1501
     }
   ],
-  "totalPublicBytes": 200399,
-  "totalPublicGzipBytes": 66380
+  "totalPublicBytes": 200417,
+  "totalPublicGzipBytes": 66387
 }

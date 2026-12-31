@@ -39,7 +39,7 @@ A match is only a baseline when a page first sees it, so a reload repeats neithe
 
 ## Live Worker and rollback
 
-The live Worker is `jev-dots-and-boxes`, on the custom domain `dots-and-boxes.jevplay.games`. The committed `wrangler.jsonc` describes the planned rename: its Worker `jev-box-score` and domain `box-score.jevplay.games` do not exist yet, so do not deploy it unchanged. Use an uncommitted config with the live name, domain, variables and bindings.
+The live Worker is `jev-dots-and-boxes`, on the custom domain `dots-and-boxes.jevplay.games`. The committed `wrangler.jsonc` describes the planned rename: its Worker `jev-box-score` and domain `box-score.jevplay.games` do not exist yet, so do not deploy it before the cutover. Use `wrangler.live.jsonc` as described in [Deployment](DEPLOYMENT.md#provisioning).
 
 The version before Google Analytics is `cc1ba5ab-8e96-4c0e-8c82-6c7453d48465` (built from `7f77ee8`). To go back:
 

@@ -257,6 +257,7 @@ docs/                   Reports, architecture, security, analytics and deploymen
 reports/                Executed test output, local benchmark evidence, screenshots
 assets/                 Banner and social-preview images, with their HTML sources
 wrangler.jsonc          Cloudflare Worker and D1 configuration
+wrangler.live.jsonc     The Worker that serves dots-and-boxes.jevplay.games until the rename cutover
 ```
 
 ### Boundaries and Limitations

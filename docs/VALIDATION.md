@@ -6,7 +6,7 @@ Packaging date: 2026-09-22. Runtime: Node v22.16.0 on Linux, built-in SQLite; br
 
 | Check | Executed result | Evidence |
 |---|---|---|
-| Node unit/integration suite | **63 passed, 0 failed, 0 skipped** at packaging; the suite has grown since, and `reports/test-results.txt` holds the latest run (130 passed, 0 failed, 0 skipped on 2026-12-31, Node v22.23.5, for Google Analytics) | `reports/test-results.txt` |
+| Node unit/integration suite | **63 passed, 0 failed, 0 skipped** at packaging; the suite has grown since, and `reports/test-results.txt` holds the latest run (131 passed, 0 failed, 0 skipped on 2026-12-31, Node v22.23.5, for Google Analytics) | `reports/test-results.txt` |
 | One-box exhaustive move orders | Both starters × 24 complete edge permutations | `tests/rules.test.mjs` |
 | Seeded complete games | 1,000 deterministic rule-invariant checks | `tests/rules.test.mjs` |
 | Independent exact-search oracle | 20 sampled five-edge endgames, every legal root compared | `tests/rules.test.mjs` |
@@ -17,6 +17,7 @@ Packaging date: 2026-09-22. Runtime: Node v22.16.0 on Linux, built-in SQLite; br
 | Reports API and evidence | 12 tests: scope and owner access, denominators, failed and retried turns, planted-secret allowlist check, no other player's ID in any public response (plain, base64 or hex), exact ties and rounding, older journals | `tests/reports.test.mjs` |
 | Reports page | 9 tests run the real page script in a small stand-in DOM: view switching, untouched match, keyboard, Jev log, flag, review and save with no request sent, no rows left from another scope, hidden tabs included. No layout or real browser | `tests/reports-page.test.mjs` |
 | Google Tag Manager loader and events | 13 tests: host allowlist, consent defaults, cleaned address, page policy, and each event once from the real page script. Google is never contacted | `tests/site-tags.test.mjs` |
+| Live Worker config | `wrangler.live.jsonc` differs from `wrangler.jsonc` only in the Worker name and hosts | `tests/live-config.test.mjs` |
 | Leaderboard scope and pagination | World/server/channel isolation, version separation, ties and 27-user pagination fixture | `tests/api.test.mjs` |
 | Browser UI | **17 interaction/layout checks passed**, no uncaught page errors | `reports/browser-tests.json` |
 | Local paired benchmark | **12 complete games, six seat pairs**, no live provider attempts | `reports/benchmark/` |
