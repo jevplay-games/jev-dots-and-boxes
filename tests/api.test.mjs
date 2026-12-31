@@ -6,6 +6,9 @@ import {poolId} from '../src/matches.js';
 import {issueSession} from '../src/auth.js';
 
 test('guest bootstrap, authoritative game, complete replay, CSV and verification',async()=>{const env=environment(),c=new Client(env);try{
+  const health = await c.request('/api/health');
+  assert.equal(health.status, 200);
+  assert.deepEqual(health.body, {ok: true, game: 'box-score', version: '1.0.0'});
   const boot=await c.init();assert.equal(boot.status,200);assert.equal(boot.body.user,null);assert.ok(c.cookie);assert.ok(c.csrf);
   let result=await c.create(),m=result.body;assert.equal(result.status,201,JSON.stringify(m));
   while(m.status==='active'){
