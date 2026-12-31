@@ -47,6 +47,8 @@ npx wrangler secret put DISCORD_CLIENT_SECRET
 
 Add `DISCORD_CLIENT_ID` and `DISCORD_PUBLIC_KEY` to the Worker variables. The latter is Discord's public Ed25519 verification key, not the client secret. Keep the pinned `JEV_MODEL` available to your TypeSafe account.
 
+The committed `wrangler.jsonc` describes the planned rename and must not be deployed as it is while that is pending: see [the live Worker](GOOGLE-ANALYTICS.md#live-worker-and-rollback).
+
 ```sh
 npx wrangler deploy
 ```

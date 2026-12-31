@@ -3,6 +3,7 @@ import {analyzeCandidates,selectLocal,exactRegret,tacticalSnapshot} from './game
 import {appendEvent,sha256,summarize,auditMatch,exportTables,csv} from './analytics.js';
 import * as reportModel from './report-model.js';
 import {REPORT_TABS,createReports,createViews,tabKeys,selectTab} from './reports.js';
+import {trackMatch,trackReport,trackExport,loginStarted,loginSettled} from './track.js';
 const $=id=>document.getElementById(id), svgNS='http://www.w3.org/2000/svg';
 const fmt=(n,d=0)=>Number.isFinite(n)?n.toLocaleString(undefined,{maximumFractionDigits:d}):'—';
 const ms=n=>Number.isFinite(n)?`${fmt(n,n<100?1:0)} ms`:'—';
@@ -143,8 +144,8 @@ async function startNew(){
   busy=true;$('new-dialog').close();render();
   try{
     if(match&&!match.preview&&match.status==='active'){
-      if(online)await api(`/api/matches/${match.id}/step`,'POST',{operation:'resign',requestId:crypto.randomUUID(),expectedRevision:match.revision});
-      else{await appendEvent(match,'player_resigned',{});match.status='forfeit';match.outcome='loss';match.finishedAt=Date.now();saveLocal();}
+      if(online)trackMatch({...match,...await api(`/api/matches/${match.id}/step`,'POST',{operation:'resign',requestId:crypto.randomUUID(),expectedRevision:match.revision})});
+      else{await appendEvent(match,'player_resigned',{});match.status='forfeit';match.outcome='loss';match.finishedAt=Date.now();saveLocal();trackMatch(match);}
     }
     await create();await advance();
   }catch(e){toast(e.message);if(online)try{await refresh();}catch{}return e;}
@@ -213,7 +214,7 @@ function render(){
   $('connection').textContent=online?'Server-authoritative · evidence stays with your match':'Browser-only practice · not eligible for leaderboards';
   $('agent-title').textContent=match.mode==='jev'?'Jev · '+(match.profile?.model??'pinned model'):'Local practice · not Jev';
   $('agent-state').textContent=busy&&s.toMove===1?'Waiting for a validated decision':`${match.difficulty[0].toUpperCase()+match.difficulty.slice(1)} level · ${online?'server-authoritative':'offline browser'}`;
-  buildBoard();renderDecision();renderSubject();
+  buildBoard();renderDecision();renderSubject();trackMatch(match);
   // Reports redraw only while they are open and following this match.
   if(!inspected&&views?.view==='reports'&&ready){renderPanel();if(watching('log')&&!busy&&logSeen!==logKey()){logSeen=logKey();void reports.show('log');}}
   // Timing is available to opt-in diagnostics, sampled only on explicit actions.
@@ -305,10 +306,12 @@ async function showTab(next){
     await loadInspectedEvents();if(tab!==next)return;renderSubject();renderPanel();if(tab==='replay')telemetry('replay_opened');
   }catch(e){reportError(e);}
 }
-function followLive(next=tab){inspected=null;resetSubject();views.go('reports',next);}
+/* Every way the player opens a report. Back, a link to a report and the first render do not come through here. */
+function openReport(next){if(views.view!=='reports'||views.tab!==next)trackReport(next);views.go('reports',next);}
+function followLive(next=tab){inspected=null;resetSubject();openReport(next);}
 async function inspectMatch(id){
   if(id===match?.id&&!match.preview)return followLive('log');
-  try{const loaded=await api(`/api/matches/${id}`);inspected={...loaded,events:[]};resetSubject();views.go('reports','log');}catch(e){reportError(e);}
+  try{const loaded=await api(`/api/matches/${id}`);inspected={...loaded,events:[]};resetSubject();openReport('log');}catch(e){reportError(e);}
 }
 function setLeaderboardDefault(){$('leaderboard-difficulty').value=$('difficulty').value;}
 function focusBoard(){(boardEls?.edges.find(b=>!b.disabled&&b.tabIndex===0)??$('board')).focus({preventScroll:true});}
@@ -316,15 +319,17 @@ function setUpReports(){
   const current=()=>{const m=subject();return !m||m.preview?{id:null}:{id:m.id,kind:online?'server':'practice',events:m.events,manifest:m,finalState:m};};
   reports=createReports({api:path=>online?api(path):Promise.reject(Error('The game service is not available, so only this browser practice match can be inspected. Reload to try again.')),
     model:reportModel,slug:'box-score',difficulties:Object.entries(LEVELS),subject:Object.assign(current,{live:()=>match}),inspect:inspectMatch,renderPosition:p=>boardSvg(p,Number.isInteger(p.mark)?`Board after line ${edgeLabel(p.size,p.mark)}, which is circled.`:'Board before the move.',p.mark),
-    openReplay:ply=>{replayOverride=null;$('replay-slider').max=ply;$('replay-slider').value=ply;views.go('reports','replay');},openPlay:()=>views.go('play'),hasContext:()=>Boolean(session?.context&&session.context.expiresAt>Date.now()),download:(text,name)=>download(text,'application/json',name)});
+    openReplay:ply=>{replayOverride=null;$('replay-slider').max=ply;$('replay-slider').value=ply;openReport('replay');},openPlay:()=>views.go('play'),hasContext:()=>Boolean(session?.context&&session.context.expiresAt>Date.now()),download:(text,name)=>download(text,'application/json',name)});
+  // Before createViews' own listener changes the view.
+  $('view-tab-reports').addEventListener('click',()=>{if(views.view!=='reports')trackReport(views.tab);});
   views=createViews({tabs:TABS,onShow(view,next,{changed,focus}){
     // Until the session is known there is nothing to read; init() shows the tab as soon as it is.
     if(view==='reports'&&!ready)tab=next;
     else if(view==='reports'){void showTab(next);if(focus)$('reports').focus();}
     else{stopReplay();if(changed)focusBoard();}
   }});
-  for(const button of document.querySelectorAll('[data-tab]'))button.addEventListener('click',()=>views.go('reports',button.dataset.tab));
-  tabKeys($('report-tabs'));$('subject-change').addEventListener('click',()=>views.go('reports','matches'));$('subject-live').addEventListener('click',()=>followLive());views.start();
+  for(const button of document.querySelectorAll('[data-tab]'))button.addEventListener('click',()=>openReport(button.dataset.tab));
+  tabKeys($('report-tabs'));$('subject-change').addEventListener('click',()=>openReport('matches'));$('subject-live').addEventListener('click',()=>followLive());views.start();
 }
 async function renderLeaderboard(more=false){
   const mine=++boardRequest;if(!more){cursor=null;$('leaderboard-rows').replaceChildren();$('leaderboard-more').hidden=true;}$('leaderboard-status').textContent='Loading verified results…';
@@ -334,7 +339,7 @@ async function renderLeaderboard(more=false){
     cursor=result.nextCursor;$('leaderboard-more').hidden=!cursor;$('leaderboard-status').textContent=result.rows.length?'Current rules, model and difficulty cohort.':'No verified ranked results in this view yet.';
   }catch(e){if(mine!==boardRequest)return;$('leaderboard-status').textContent=e.message;$('leaderboard-more').hidden=true;}
 }
-function download(text,type,name){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type}));a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+function download(text,type,name){const a=document.createElement('a'),url=URL.createObjectURL(new Blob([text],{type}));a.href=url;a.download=name;a.click();trackExport(name);setTimeout(()=>URL.revokeObjectURL(url),1000);}
 async function exportData(format){
   const match=subject();
   if(match.preview){toast('Start a match before exporting.');return;}
@@ -366,7 +371,7 @@ $('audit').addEventListener('click',async()=>{const match=subject();try{const re
 $('login').addEventListener('click',async()=>{
   if(!online||!session?.capabilities.discord){toast('Configure DISCORD_CLIENT_ID, DISCORD_CLIENT_SECRET and DISCORD_PUBLIC_KEY on the server to enable Discord.');return;}
   if(session.user){try{await api('/api/logout','POST',{});location.reload();}catch(e){toast(e.message);}return;}
-  location.href='/api/auth/discord'+(launch?'?launch='+encodeURIComponent(launch):'');
+  loginStarted();location.href='/api/auth/discord'+(launch?'?launch='+encodeURIComponent(launch):'');
 });
 document.addEventListener('visibilitychange',()=>{telemetry('visibility_changed');if(document.visibilityState==='visible'&&online&&!busy)void refresh().catch(()=>{});});
 // Only the read-only session check has a deadline: without one, a stalled server left the page on "Preparing the board…".
@@ -377,7 +382,7 @@ async function init(){
     catch(e){toast(`Could not sign in through Discord. ${e.message}`);}
   }
   try{
-    session=await api('/api/session','GET',undefined,AbortSignal.timeout(SESSION_TIMEOUT_MS));setLoginLabel(session.user);
+    session=await api('/api/session','GET',undefined,AbortSignal.timeout(SESSION_TIMEOUT_MS));setLoginLabel(session.user);loginSettled(Boolean(session.user));
     $('mode').value=session.capabilities.jev?'jev':'local';$('mode').querySelector('[value="jev"]').disabled=!session.capabilities.jev;
     if(launch&&session.user){try{await api('/api/session/context','POST',{launch});session=await api('/api/session');launch=null;toast('Discord community context verified. Enable Ranked before starting an official match.');}catch(e){toast(e.message);}}
     if(session.activeMatchId){

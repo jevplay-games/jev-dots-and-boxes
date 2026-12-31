@@ -20,7 +20,8 @@ def scoped(name,target,names):
     return f"const {target}=(()=>{{\n{flatten(name)}\nreturn {{{names}}};}})();"
 CORE='EVIDENCE_FORMAT,ReportError,allow,bool,counted,errorText,flagEvidence,int,minute,num,safeCode,safeVersion,scrub'
 VIEW='REPORT_TABS,createReports,createViews,tabKeys,selectTab'
-REPORT_CODE=[scoped('report-core.js','{'+CORE+'}',CORE),scoped('report-model.js','reportModel','SOURCES,SPEC,groupTurns,compactTurn,turnDetail,buildEvidence'),scoped('reports.js','{'+VIEW+'}',VIEW)]
+TRACK='trackMatch,trackReport,trackExport,loginStarted,loginSettled'
+REPORT_CODE=[scoped('report-core.js','{'+CORE+'}',CORE),scoped('report-model.js','reportModel','SOURCES,SPEC,groupTurns,compactTurn,turnDetail,buildEvidence'),scoped('reports.js','{'+VIEW+'}',VIEW),scoped('track.js','{'+TRACK+'}',TRACK)]
 with sync_playwright() as p:
     executable=os.environ.get('CHROMIUM_EXECUTABLE')
     browser=p.chromium.launch(**({'executable_path':executable} if executable else {}),headless=True,args=['--no-sandbox'])

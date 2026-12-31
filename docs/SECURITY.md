@@ -62,6 +62,8 @@ Reports never return another player's moves, decisions or match ID, and evidence
 
 Required gameplay analytics contain board state, action IDs, provider evidence and operational timing. Optional UI telemetry is off by default and accepts a small fixed event vocabulary. It stores no chat, keystrokes, cursor traces, page URL, email or arbitrary text. Optional telemetry is labeled client-asserted and has no authority over outcomes.
 
+The live site also loads Google Analytics through Google Tag Manager, without advertising features and never inside Discord. Its script and reporting hosts are the only external ones the page policy allows. [Google Analytics](GOOGLE-ANALYTICS.md) lists everything it is sent.
+
 Application request logs retain normalized route labels, method, status, duration and an enumerated error code—not raw query strings, headers or request bodies. Unknown paths are logged as `/api/unknown`. Export scripts do not include session or OAuth tables.
 
 ## Security review status

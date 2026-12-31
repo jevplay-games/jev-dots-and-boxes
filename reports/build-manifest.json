@@ -1,11 +1,11 @@
 {
   "package": "jev-box-score",
   "version": "1.0.0",
-  "builtAt": "2026-12-22T19:27:19.231293+00:00",
-  "node": "v22.24.0",
+  "builtAt": "2026-12-31T21:36:21.098761+00:00",
+  "node": "v22.23.5",
   "runtimeDependencies": 0,
   "validation": {
-    "nodeTestsPassed": 117,
+    "nodeTestsPassed": 130,
     "nodeTestsFailed": 0,
     "browserChecksPassed": 17,
     "browserMode": "embedded-source-with-real-HTTP-bridge",
@@ -35,8 +35,8 @@
     },
     {
       "path": "public/game.js",
-      "bytes": 43290,
-      "gzipBytes": 14551
+      "bytes": 43863,
+      "gzipBytes": 14744
     },
     {
       "path": "public/games/box-score/analysis.js",
@@ -50,8 +50,8 @@
     },
     {
       "path": "public/index.html",
-      "bytes": 20121,
-      "gzipBytes": 6005
+      "bytes": 20518,
+      "gzipBytes": 6180
     },
     {
       "path": "public/report-core.js",
@@ -72,8 +72,18 @@
       "path": "public/reports.js",
       "bytes": 33528,
       "gzipBytes": 11256
+    },
+    {
+      "path": "public/site-tags.js",
+      "bytes": 2160,
+      "gzipBytes": 1107
+    },
+    {
+      "path": "public/track.js",
+      "bytes": 3221,
+      "gzipBytes": 1501
     }
   ],
-  "totalPublicBytes": 194048,
-  "totalPublicGzipBytes": 63404
+  "totalPublicBytes": 200399,
+  "totalPublicGzipBytes": 66380
 }

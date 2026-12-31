@@ -185,7 +185,7 @@ The banner is adapted from the Jev Cookbook / jevplay.games banner (see `assets/
 The page has two views. **Play** holds the board. **Reports** hides it and leaves the match exactly where it was:
 
 - **Record, Players and Matches** cover your own record, the world, and the Discord server or channel you launched from, with filters, trends and sample sizes.
-- **Jev log** lists every opponent turn: the position, legal lines, the question Jev was asked, its choice and probabilities, what was played, timing and errors. On a decision Jev made, you can name a better line and save sanitized JSON evidence, labeled Jagged, to share with TypeSafe yourself. Nothing is sent.
+- **Jev log** lists every opponent turn: the position, legal lines, the question Jev was asked, its choice and probabilities, what was played, timing and errors. On a decision Jev made, you can name a better line and save sanitized JSON evidence, labeled Jagged, to share with TypeSafe yourself. The file is not sent anywhere.
 - **Match analytics** displays actual recorded values, not prepopulated demonstration data. **Candidates** lets you inspect any recorded opponent decision. **Event timeline** exposes ordered event payloads. Exports retain more detail than the compact interface displays.
 
 [Reports](docs/REPORTS.md) defines every figure, who can see what, and what the evidence file holds.
@@ -198,6 +198,8 @@ Recorded evidence includes:
 - Feature, provider, total-decision and commit timings; latency quantiles; request/response sizes; reported tokens; retries, timeouts and malformed-output failures.
 - Versioned events, UTC timestamps, process-local monotonic clock domains, causal decision/request IDs, SHA-256 chaining and verification outcomes.
 - Optional configured cost estimates with explicit unknown-usage and unknown-cost accounting.
+
+The live site also counts visits and games with Google Analytics, without match records; see [Google Analytics](docs/GOOGLE-ANALYTICS.md).
 
 See [Analytics definitions](docs/ANALYTICS.md), the machine-readable [metric catalog](docs/analytics-catalog.json), [event schema](docs/event.schema.json), and [administrative SQL](docs/analytics-queries.sql).
 
